@@ -1,47 +1,92 @@
 # XSS Attack Detection
 
-A lightweight machine learning-based web application for identifying potential XSS (Cross-Site Scripting) attack patterns in URLs. The project uses a trained Random Forest model and a Streamlit interface to classify whether an input URL contains suspicious XSS indicators.
+A Machine Learning-based project focused on identifying and classifying potential Cross-Site Scripting (XSS) attack patterns in URLs. The project applies URL preprocessing, feature extraction and multiple classification algorithms to analyse suspicious URL patterns and evaluate model performance.
 
 ## Overview
 
-Cross-Site Scripting is one of the most common web application vulnerabilities. Attackers inject JavaScript or malicious script payloads into a website, which are then executed in a victim’s browser. This project aims to detect suspicious URL patterns by analyzing features such as:
+Cross-Site Scripting (XSS) is a web security vulnerability in which attackers inject malicious scripts into web pages that may execute in users' browsers.
 
-- `<script>` tags
+This project analyses URL strings to identify common XSS-related indicators and explores different machine learning algorithms to classify potential attack patterns.
+
+The extracted features include:
+
+- Presence of `<script>` tags
 - `alert()` function calls
 - `document.cookie` usage
-- `<img>` tags
-- `onerror` handlers
-- URL length and structure indicators
+- Presence of `<img>` tags
+- `onerror` event handlers
+- URL length
 
-The app converts the submitted URL into a feature vector and passes it to a trained ML model for classification.
+The URL data is decoded before feature extraction. Based on identified patterns, the dataset is labelled into three categories: DOM-based, Reflected and Stored XSS.
 
 ## Features
 
-- Real-time XSS URL classification through a Streamlit app
-- Feature extraction from suspicious URL strings
-- URL decoding before prediction
-- Random Forest-based classification model
-- Simple and user-friendly web interface
-- Easy setup and deployment
+- URL decoding and preprocessing
+- Extraction of XSS-related URL features
+- Classification of potential XSS attack patterns
+- Implementation and comparison of multiple ML algorithms
+- Random Forest hyperparameter tuning using GridSearchCV
+- Feature selection using different techniques
+- Model evaluation through accuracy, classification reports and confusion matrices
+- ROC-AUC curves and performance visualizations
+
+## Machine Learning Algorithms
+
+The project explores the following classification algorithms:
+
+- Random Forest Classifier
+- Decision Tree Classifier
+- Support Vector Classifier (SVC)
+- K-Nearest Neighbors (KNN)
+- Naive Bayes
+- Voting Classifier
+
+## Feature Selection and Optimization
+
+Different feature selection approaches are explored to understand their impact on model performance:
+
+- **Filter Methods:** SelectKBest using Chi-Square and Mutual Information.
+- **Wrapper Methods:** Recursive Feature Elimination (RFE).
+- **Embedded Methods:** Feature importance-based selection.
+- **Hyperparameter Tuning:** GridSearchCV with cross-validation for Random Forest optimization.
+
+The notebook also includes experiments using synthetic classification data to compare feature selection techniques and model performance.
+
+## Model Evaluation
+
+Model performance is analysed using:
+
+- Accuracy Score
+- Classification Report
+- Confusion Matrix
+- Mean Absolute Error (MAE)
+- Mean Squared Error (MSE)
+- Root Mean Squared Error (RMSE)
+- Mean Absolute Scaled Error (MASE)
+- ROC Curve and AUC Score
+
+Visualizations are used to compare classification results and understand the impact of feature selection.
 
 ## Tech Stack
 
 - Python
+- Pandas and NumPy
+- Scikit-learn
+- Matplotlib and Seaborn
+- Jupyter Notebook
 - Streamlit
-- pandas
-- scikit-learn
-- joblib
-- NumPy
+- Joblib
 
 ## Project Structure
 
 ```text
 XSS_Attack_Detection/
-├── app.py                     # Streamlit web application and prediction logic
-├── random_forest_model.joblib # Trained machine learning model
-├── requirements.txt          # Python dependencies
-├── README.md                 # Project documentation
-└── .venv/                    # Optional virtual environment (not committed)
+│
+├── app.py                     # Streamlit application and prediction logic
+├── Cross_Scripting_Attack.ipynb # Model development and experiments
+├── random_forest_model.joblib # Saved Random Forest model
+├── requirements.txt           # Project dependencies
+└── README.md                  # Project documentation
 ```
 
 ## Installation
@@ -49,29 +94,29 @@ XSS_Attack_Detection/
 1. Clone the repository:
 
 ```bash
-git clone https://github.com/Charchit-Gharai/XSS_Attack_Detection.git
-cd XSS_Attack_Detection
+git clone https://github.com/Charchit-Gharai/Cross_Scripting_Attack_Detection-XSS.git
+cd Cross_Scripting_Attack-XSS
 ```
 
-2. Create and activate a virtual environment:
+2. Create a virtual environment:
 
 ```bash
 python -m venv .venv
 ```
 
-On macOS/Linux:
+3. Activate the environment.
 
-```bash
-source .venv/bin/activate
-```
-
-On Windows:
-
+**Windows:**
 ```bash
 .venv\Scripts\activate
 ```
 
-3. Install the dependencies:
+**macOS/Linux:**
+```bash
+source .venv/bin/activate
+```
+
+4. Install the required dependencies:
 
 ```bash
 pip install -r requirements.txt
@@ -79,41 +124,36 @@ pip install -r requirements.txt
 
 ## Run the Application
 
-Start the app with:
+Launch the Streamlit application:
 
 ```bash
 streamlit run app.py
 ```
 
-Then open the local URL shown in the terminal (typically `http://localhost:8501`).
+Open the local URL displayed in the terminal, usually:
+
+```text
+http://localhost:8501
+```
 
 ## How It Works
 
-The application follows this pipeline:
+The main XSS classification workflow follows these steps:
 
-1. The user enters a URL into the Streamlit interface.
-2. The URL is URL-decoded and cleaned.
-3. Relevant XSS-related features are extracted.
-4. The extracted features are converted into a DataFrame.
-5. A pre-trained Random Forest model predicts whether the input matches a suspicious XSS pattern.
-6. The result is displayed in the app interface.
+1. Load the URL dataset.
+2. Decode URL-encoded strings.
+3. Identify common XSS-related patterns.
+4. Extract relevant features from the processed URLs.
+5. Assign attack-type labels based on identified patterns.
+6. Split the dataset into training and testing sets.
+7. Train and evaluate different machine learning classifiers.
+8. Apply hyperparameter tuning and feature selection experiments.
+9. Analyse and compare model performance.
 
-## Example
+The Streamlit application provides an interface for submitting URLs and obtaining predictions using the saved Random Forest model.
 
-Example payloads that may trigger XSS detection patterns include:
+## Notes
 
-```text
-<script>alert('XSS')</script>
-<img src=x onerror=alert(1)>
-javascript:alert(document.cookie)
-```
-
-## Model Details
-
-The model is saved as `random_forest_model.joblib` and is loaded in `app.py`. It uses handcrafted features derived from malicious script patterns, which allows the app to classify suspicious URLs efficiently.
-
-## Limitations
-
-- This project is intended for educational and demonstration purposes.
-- Detection is based on heuristic feature analysis and may not cover every possible XSS payload variant.
-- It should be used as part of a broader security assessment workflow, not as a standalone production-grade security control.
+- Detection is based on predefined URL patterns and extracted features, so some XSS variations may not be identified.
+- The project is intended for learning, experimentation and demonstration purposes.
+- It should be used as a supporting tool rather than a standalone web security solution.
